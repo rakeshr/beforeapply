@@ -8,6 +8,10 @@ A self-contained WebMCP challenge MVP for a general-purpose human-agent change-r
 
 The live deployment is a deterministic demo and does not require an account or external API.
 
+## Source code
+
+<https://github.com/rakeshr/beforeapply>
+
 ## Run locally
 
 The app is static, but use HTTP instead of opening `index.html` directly:
