@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A focused human-agent workspace for inspecting, reviewing, approving, and applying web changes."
+    />
+    <title>Change Review Workspace</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#top" aria-label="Change Review Workspace home">
+          <span class="wordmark-mark" aria-hidden="true"><span></span><span></span></span>
+          <span>Change Review Workspace</span>
+        </a>
+        <div class="topbar-actions">
+          <span class="demo-pill"><span class="pill-dot"></span>Deterministic demo</span>
+          <button class="button button-quiet button-small" id="resetButton" type="button">
+            Reset demo
+          </button>
+        </div>
+      </header>
+
+      <main id="top" class="page-frame">
+        <section class="intro-grid" aria-labelledby="pageTitle">
+          <div class="intro-copy">
+            <p class="eyebrow">Human-agent change review</p>
+            <h1 id="pageTitle">Review the change before it reaches the page.</h1>
+            <p class="intro-lede">
+              Give an agent a structured way to inspect web work, surface what matters, and prepare a safe change. The human stays in the approval loop.
+            </p>
+            <div class="intro-notes" aria-label="Demo guarantees">
+              <span><span class="note-line" aria-hidden="true"></span>No login</span>
+              <span><span class="note-line" aria-hidden="true"></span>No external APIs</span>
+              <span><span class="note-line" aria-hidden="true"></span>Apply is approval-gated</span>
+            </div>
+          </div>
+          <div class="flow-map" aria-label="Workflow overview">
+            <div class="flow-map-heading">
+              <span class="eyebrow">The review loop</span>
+              <span class="flow-map-state" id="flowStateLabel">Ready to inspect</span>
+            </div>
+            <ol class="flow-list">
+              <li class="flow-item is-current" data-flow-step="inspect">
+                <span class="flow-number">01</span>
+                <span><strong>Inspect</strong><small>Read the selected page</small></span>
+              </li>
+              <li class="flow-item" data-flow-step="explain">
+                <span class="flow-number">02</span>
+                <span><strong>Explain</strong><small>Make priority issues legible</small></span>
+              </li>
+              <li class="flow-item" data-flow-step="propose">
+                <span class="flow-number">03</span>
+                <span><strong>Propose</strong><small>Prepare a reversible change</small></span>
+              </li>
+              <li class="flow-item" data-flow-step="approve">
+                <span class="flow-number">04</span>
+                <span><strong>Approve</strong><small>Keep the human decision visible</small></span>
+              </li>
+              <li class="flow-item" data-flow-step="apply">
+                <span class="flow-number">05</span>
+                <span><strong>Apply + report</strong><small>Ship only what was approved</small></span>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="overview-grid" aria-label="Workspace overview">
+          <article class="panel workspace-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Selected workspace</p>
+                <h2 id="workspaceName">Northstar marketing site</h2>
+              </div>
+              <span class="panel-index">01</span>
+            </div>
+            <div class="workspace-identity">
+              <div class="workspace-avatar" aria-hidden="true">N</div>
+              <div>
+                <strong id="workspaceKind">Marketing website</strong>
+                <span id="workspaceOwner">Product marketing</span>
+              </div>
+            </div>
+            <div class="page-target">
+              <div class="page-target-heading">
+                <span class="label">Current page</span>
+                <span class="page-state" id="pageInspectionState">Not inspected</span>
+              </div>
+              <strong id="pageTitleValue">Launch overview</strong>
+              <span id="pagePath">/launch · Landing page</span>
+            </div>
+            <button class="button button-primary button-wide" id="inspectButton" type="button">
+              <span class="button-mark" aria-hidden="true"></span>
+              Inspect current page
+            </button>
+            <p class="helper-text" id="inspectionHelper">The agent can only reason about a page after it is inspected.</p>
+          </article>
+
+          <article class="panel signal-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Runtime signal</p>
+                <h2>Tool availability</h2>
+              </div>
+              <span class="panel-index">02</span>
+            </div>
+            <div class="support-indicator" id="webmcpIndicator" data-state="checking" role="status" aria-live="polite">
+              <span class="signal-dot" aria-hidden="true"></span>
+              <div>
+                <strong id="webmcpLabel">Checking WebMCP support</strong>
+                <span id="webmcpHelp">Looking for document.modelContext.registerTool.</span>
+              </div>
+            </div>
+            <div class="signal-divider"></div>
+            <div class="signal-detail">
+              <span class="label">Safety boundary</span>
+              <strong>Prepare is not apply.</strong>
+              <p>Every external-looking action in this demo stops at a visible human approval state.</p>
+            </div>
+            <div class="signal-detail signal-detail-last">
+              <span class="label">Local data</span>
+              <strong>Stored in memory only.</strong>
+              <p>Reset demo returns the workspace to its original seeded state.</p>
+            </div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Agent activity</p>
+                <h2>What changed in this session</h2>
+              </div>
+              <span class="panel-index">03</span>
+            </div>
+            <div class="activity-list" id="activityList" aria-live="polite">
+              <div class="empty-activity">
+                <span class="empty-pulse" aria-hidden="true"></span>
+                <p>No actions yet. Start by inspecting the page.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="workspace-grid" aria-label="Review workspace">
+          <article class="panel issues-panel">
+            <div class="panel-header panel-header-align-start">
+              <div>
+                <p class="eyebrow">Priority issues</p>
+                <h2>Decide what deserves attention.</h2>
+                <p class="panel-description">Issues are seeded for a repeatable demo, then exposed through the same stateful tool path an agent would use.</p>
+              </div>
+              <button class="button button-secondary" id="findIssuesButton" type="button">
+                Find priority issues
+              </button>
+            </div>
+            <div class="issue-list" id="issueList">
+              <div class="empty-state" id="issuesEmptyState">
+                <div class="empty-state-mark" aria-hidden="true">01</div>
+                <div>
+                  <strong>Inspect the page to unlock findings.</strong>
+                  <p>The workspace keeps issue discovery grounded in the selected page.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel proposal-panel" aria-labelledby="proposalTitle">
+            <div class="panel-header panel-header-align-start">
+              <div>
+                <p class="eyebrow">Proposed change</p>
+                <h2 id="proposalTitle">Keep the plan legible.</h2>
+                <p class="panel-description">A proposal is a review artifact, not a hidden mutation.</p>
+              </div>
+              <span class="status-badge status-neutral" id="proposalStatus">No proposal</span>
+            </div>
+
+            <div class="proposal-empty" id="proposalEmpty">
+              <div class="proposal-empty-icon" aria-hidden="true"><span></span><span></span></div>
+              <strong>Select an issue to prepare a change.</strong>
+              <p>The before-and-after preview will appear here before anything can be staged.</p>
+            </div>
+
+            <div class="proposal-content is-hidden" id="proposalContent">
+              <div class="proposal-summary">
+                <span class="label">Selected issue</span>
+                <strong id="proposalIssueTitle">Primary action is too vague</strong>
+                <span id="proposalIssueLocation">Hero / primary action</span>
+              </div>
+              <div class="proposal-detail-grid">
+                <div>
+                  <span class="label">Change field</span>
+                  <strong id="proposalField">heroCta</strong>
+                </div>
+                <div>
+                  <span class="label">Risk posture</span>
+                  <strong class="risk-low">Low / reversible</strong>
+                </div>
+              </div>
+              <div class="proposal-rationale">
+                <span class="label">Why this change</span>
+                <p id="proposalRationale"></p>
+              </div>
+              <div class="change-preview is-hidden" id="changePreview" aria-live="polite">
+                <div class="change-preview-heading">
+                  <span class="label">Review surface</span>
+                  <strong>Before / after preview</strong>
+                </div>
+                <div class="diff-grid">
+                  <div class="diff-cell diff-before"><span class="diff-label">Before</span><p id="previewBefore"></p></div>
+                  <div class="diff-connector" aria-hidden="true"><span></span></div>
+                  <div class="diff-cell diff-after"><span class="diff-label">After</span><p id="previewAfter"></p></div>
+                </div>
+              </div>
+              <div class="proposal-actions">
+                <button class="button button-secondary" id="previewButton" type="button">Open before / after</button>
+                <button class="button button-primary" id="stageButton" type="button" disabled>Stage for approval</button>
+              </div>
+              <div class="approval-box" id="approvalBox">
+                <div>
+                  <span class="label">Approval state</span>
+                  <strong id="approvalState">Not staged</strong>
+                  <p id="approvalHelper">Preview the proposal, then stage it for a human decision.</p>
+                </div>
+                <div class="approval-actions is-hidden" id="approvalActions">
+                  <button class="button button-danger" id="rejectButton" type="button">Reject</button>
+                  <button class="button button-approve" id="approveButton" type="button">Approve</button>
+                </div>
+              </div>
+              <button class="button button-apply button-wide" id="applyButton" type="button" disabled>
+                Apply approved change
+              </button>
+              <p class="apply-lock" id="applyLock">Locked until a human approves this exact proposal.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="detail-grid" aria-label="Issue explanation and page preview">
+          <article class="panel explanation-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Issue explanation</p>
+                <h2>Make the recommendation inspectable.</h2>
+              </div>
+              <span class="panel-index">04</span>
+            </div>
+            <div class="explanation-body" id="explanationBody">
+              <div class="empty-state compact-empty">
+                <div class="empty-state-mark" aria-hidden="true">—</div>
+                <div>
+                  <strong>Choose an issue to see the reasoning.</strong>
+                  <p>Explanations stay tied to the selected finding and its page location.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel page-preview-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Current page snapshot</p>
+                <h2 id="snapshotTitle">Launch overview</h2>
+              </div>
+              <span class="panel-index">05</span>
+            </div>
+            <div class="snapshot-browser-bar">
+              <span class="browser-light browser-light-red"></span>
+              <span class="browser-light browser-light-yellow"></span>
+              <span class="browser-light browser-light-green"></span>
+              <span class="snapshot-url" id="snapshotUrl">northstar.example/launch</span>
+            </div>
+            <div class="snapshot-body">
+              <span class="snapshot-kicker">NORTHSTAR / PRODUCT MARKETING</span>
+              <h3 id="snapshotHeadline">A clearer path from first visit to first win</h3>
+              <p>Plan, review, and ship thoughtful web work with an agent that knows when to pause.</p>
+              <button class="snapshot-cta" id="snapshotCta" type="button" disabled>Learn more</button>
+              <div class="snapshot-meta"><span>Last synced <span id="snapshotUpdated">Today, 09:42</span></span><span id="snapshotAppliedNote">Original snapshot</span></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="report-grid" aria-label="Change report">
+          <article class="panel report-panel">
+            <div class="panel-header panel-header-align-start">
+              <div>
+                <p class="eyebrow">Change report</p>
+                <h2>Leave a concise audit trail.</h2>
+                <p class="panel-description">Generate a shareable summary only after the workspace has a real inspection context.</p>
+              </div>
+              <button class="button button-secondary" id="reportButton" type="button">Generate report</button>
+            </div>
+            <div class="report-content is-hidden" id="reportContent"></div>
+            <div class="report-empty" id="reportEmpty">No report generated yet.</div>
+          </article>
+        </section>
+
+        <section class="panel manual-panel" aria-labelledby="manualTitle">
+          <div class="panel-header panel-header-align-start">
+            <div>
+              <p class="eyebrow">Manual fallback</p>
+              <h2 id="manualTitle">Exercise the same workflow without WebMCP.</h2>
+              <p class="panel-description">If the browser does not expose WebMCP, these controls call the exact same handlers and state transitions. Nothing is simulated behind the scenes.</p>
+            </div>
+            <span class="fallback-tag">Always available</span>
+          </div>
+          <div class="manual-controls" id="manualControls">
+            <button class="manual-control" data-manual-action="inspect_current_page" type="button"><span>01</span>Inspect page</button>
+            <button class="manual-control" data-manual-action="find_priority_issues" type="button"><span>02</span>Find issues</button>
+            <label class="manual-select-wrap">
+              <span>Issue</span>
+              <select id="manualIssueSelect" aria-label="Choose issue for manual actions">
+                <option value="hero-cta">Primary action</option>
+                <option value="meta-description">Search description</option>
+                <option value="headline-clarity">Headline clarity</option>
+              </select>
+            </label>
+            <button class="manual-control" data-manual-action="explain_issue" type="button"><span>03</span>Explain issue</button>
+            <button class="manual-control" data-manual-action="prepare_changes" type="button"><span>04</span>Prepare change</button>
+            <button class="manual-control" data-manual-action="preview_changes" type="button"><span>05</span>Preview</button>
+            <button class="manual-control" data-manual-action="stage_for_approval" type="button"><span>06</span>Stage</button>
+            <button class="manual-control" data-manual-action="approve_changes" type="button"><span>07</span>Approve</button>
+            <button class="manual-control" data-manual-action="reject_changes" type="button"><span>07</span>Reject</button>
+            <button class="manual-control" data-manual-action="publish_changes" type="button"><span>08</span>Apply</button>
+            <button class="manual-control" data-manual-action="generate_change_report" type="button"><span>09</span>Report</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Change Review Workspace · local deterministic demo</span>
+        <span>Human approval remains authoritative.</span>
+      </footer>
+    </div>
+
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
