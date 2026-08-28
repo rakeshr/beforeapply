@@ -26,3 +26,4 @@ Build a self-contained demo that visibly supports:
 - `node --check app.mjs`, `node --check state.mjs`, and `node smoke-test.mjs` pass.
 - Local HTTP preview returned 200 for all primary assets.
 - Headed browser smoke path completed through inspect, find, explain, prepare, preview, stage, approve, apply, report, and reset.
+- Native WebMCP runtime verified in Chrome 151 with the WebMCP testing flag: 12 tools discovered and the complete native tool journey passed.

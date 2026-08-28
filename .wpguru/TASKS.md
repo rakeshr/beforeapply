@@ -7,6 +7,7 @@
 - [x] Add WebMCP-unavailable fallback controls and reset-demo flow.
 - [x] Add local preview launcher and clear README instructions.
 - [x] Run functional verification in a headed browser.
+- [x] Verify the live WebMCP surface in Chrome 151 with the WebMCP testing flag.
 - [x] Deploy to Cloudflare Pages (`https://webmcp-challenge.pages.dev/`).
 - [ ] Create separate public challenge repository with an open-source license.
 - [ ] Prepare demo video and Devpost draft.

@@ -58,4 +58,8 @@ When `document.modelContext.registerTool` exists, `app.mjs` registers 12 tools w
 
 Every handler returns a structured result with `ok`, `tool`, `stateVersion`, and either `data` or an `error`. `publish_changes` is hard-gated on both `approval === "approved"` and the proposal status being `approved`; it only changes the local in-memory snapshot. The UI shows whether WebMCP registered successfully and always leaves the manual fallback visible.
 
+## Native browser verification
+
+The live URL was independently exercised in Chrome 151 with `chrome://flags/#enable-webmcp-testing` enabled in an isolated profile. Native `document.modelContext.getTools()` discovered all 12 tools, and the full inspect → report journey passed through native `executeTool()` calls while preserving the human approval gate.
+
 No authentication, secrets, external API, paid service, or WordPress dependency is required.
