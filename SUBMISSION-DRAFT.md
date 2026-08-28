@@ -9,6 +9,7 @@
 - Country: India
 - Live URL: https://webmcp-challenge.pages.dev/
 - Public repository: https://github.com/rakeshr/beforeapply
+- Demo video: https://youtu.be/54aHwd7bH7o
 
 ## Testing instructions
 
@@ -46,7 +47,8 @@ Choose `Yes`.
 - [x] App has a real WebMCP registration path.
 - [x] Native Chrome WebMCP getTools/executeTool path verified.
 - [x] Manual fallback and approval gate verified.
-- [ ] Public YouTube demo under three minutes with audio.
+- [x] Public YouTube demo under three minutes with audio (2:10/2:11): https://youtu.be/54aHwd7bH7o
+- [x] YouTube thumbnail verified on the live listing.
 - [ ] Add YouTube URL to Devpost.
 - [ ] Review the final Devpost page.
 - [ ] Check the rules agreement.

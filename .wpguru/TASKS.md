@@ -10,5 +10,6 @@
 - [x] Verify the live WebMCP surface in Chrome 151 with the WebMCP testing flag.
 - [x] Deploy to Cloudflare Pages (`https://webmcp-challenge.pages.dev/`).
 - [x] Create separate public challenge repository with an open-source license (`https://github.com/rakeshr/beforeapply`, MIT).
-- [ ] Prepare demo video and Devpost draft.
+- [x] Prepare demo video and Devpost draft.
+- [ ] Add the verified repository and YouTube URLs to Devpost.
 - [ ] Freeze submitted version before the deadline.
